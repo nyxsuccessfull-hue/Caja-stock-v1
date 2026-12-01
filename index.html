@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2B2929">
+<title>CAJA & STOCK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#2B2929;--bg2:#161515;--surface:#343232;--surface2:#3D3B3A;
+  --text:#F0EDE5;--muted:#9A9690;--line:#5B5958;
+  --primary:#5E0D0F;--onprimary:#F0EDE5;
+  --warn:#D8A657;--err:#E08A82;--ok:#8FBF9F;
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 100%);
+  background-attachment:fixed;color:var(--text);font-size:15px;line-height:1.35;
+  min-height:100dvh;overflow-x:hidden;
+}
+button,input,select,textarea{font-family:inherit}
+.serif{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+
+/* ---------- Header ---------- */
+header.hdr{position:relative;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;overflow:hidden}
+.hdr .deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.75}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;letter-spacing:.3em;text-transform:uppercase;font-weight:600}
+.sub{font-size:10.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.themebtn{
+  position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer;
+  display:grid;place-items:center;z-index:3;
+}
+.themebtn:active{transform:scale(.94)}
+
+/* ---------- Layout ---------- */
+main{padding:0 14px calc(158px + env(safe-area-inset-bottom));min-height:60vh}
+.screen{display:none}
+.screen.active{display:block;animation:fade .16s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- Tipografía de sección ---------- */
+.sect{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  margin:20px 0 10px;font-weight:600;font-family:system-ui,sans-serif}
+.secline{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
+.lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin:12px 0 6px;font-weight:600}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;line-height:1.05;font-weight:600}
+
+/* ---------- Controles ---------- */
+.btn{
+  min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--text);font-size:15px;font-weight:500;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--onprimary)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.btn:disabled{opacity:.42;cursor:default}
+.btn.wide{width:100%}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.rowbtns .btn{flex:1 1 auto}
+
+.pill-input{
+  width:100%;min-height:44px;border-radius:99px;border:1px solid var(--line);
+  background:var(--surface);color:var(--text);padding:0 16px;font-size:16px;outline:none;
+}
+.pill-input:focus{border-color:var(--primary)}
+select.pill-input{appearance:none;padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 19px,calc(100% - 14px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+
+.searchwrap{position:relative;margin:4px 0 12px}
+.searchwrap .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px;pointer-events:none}
+.searchwrap .pill-input{padding-left:42px}
+
+/* ---------- Tarjetas ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.cards2 .card{margin-bottom:0;padding:12px 14px}
+.cards2 .lbl{margin:0 0 4px}
+
+/* ---------- Grid productos ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pcard{
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:126px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px;text-align:left;color:var(--text);cursor:pointer;
+}
+.pcard:active{transform:scale(.975)}
+.pcard.off{opacity:.4;pointer-events:none}
+.circ{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);
+  display:grid;place-items:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:16px;color:var(--muted)}
+.pname{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;line-height:1.12}
+.pprice{font-size:13.5px;color:var(--text)}
+.pstock{font-size:11px;color:var(--muted)}
+
+/* ---------- Etiquetas ---------- */
+.tag{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;
+  border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.tag.warn{color:var(--warn);border-color:var(--warn)}
+.tag.bad{color:var(--err);border-color:var(--err)}
+
+/* ---------- Ventas / listas ---------- */
+.saleitem{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.saleitem:last-child{border-bottom:0}
+.saleitem .sinfo{flex:1;min-width:0}
+.saleitem .st{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px}
+.saleitem .sd{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:12.5px;cursor:pointer}
+.mini.danger{color:var(--err);border-color:var(--err)}
+
+.daygroup{margin-bottom:14px}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.dayhead .dn{font-family:"Cormorant Garamond",Georgia,serif;font-size:16px;text-transform:capitalize}
+.dayhead .dt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+/* ---------- Barra de pedido ---------- */
+#orderBar{
+  position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:60;
+  display:none;align-items:center;gap:10px;min-height:56px;padding:0 8px 0 18px;
+  background:var(--primary);color:var(--onprimary);border-radius:99px;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 26px rgba(0,0,0,.45);
+  cursor:pointer;font-family:inherit;font-size:14px;
+}
+#orderBar .ob-l{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+#orderBar .ob-t{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600}
+#orderBar .ob-c{background:var(--onprimary);color:var(--primary);border-radius:99px;padding:10px 16px;
+  font-size:14px;font-weight:600;letter-spacing:.03em}
+
+/* ---------- Navegación ---------- */
+nav#tabs{
+  position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:70;
+  display:flex;gap:4px;overflow-x:auto;padding:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  box-shadow:0 8px 24px rgba(0,0,0,.42);scrollbar-width:none;
+}
+nav#tabs::-webkit-scrollbar{display:none}
+nav#tabs button{
+  flex:0 0 auto;min-height:44px;padding:0 15px;border-radius:99px;border:0;background:transparent;
+  color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.03em;cursor:pointer;
+}
+nav#tabs button.active{background:var(--primary);color:var(--onprimary)}
+
+/* ---------- Sheets ---------- */
+#sheetRoot{position:fixed;inset:0;z-index:200;display:none}
+#sheetRoot.open{display:block}
+#sheetRoot .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6);animation:fade .15s ease}
+#sheetRoot .sheet{
+  position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;
+  background:var(--surface);border-top:1px solid var(--line);border-radius:26px 26px 0 0;
+  padding:14px 16px calc(26px + env(safe-area-inset-bottom));animation:up .2s cubic-bezier(.2,.9,.3,1);
+  -webkit-overflow-scrolling:touch;
+}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet-h{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;margin:0 0 14px;font-weight:600}
+
+/* ---------- Líneas de pedido ---------- */
+.oline{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.oline:last-child{border-bottom:0}
+.odesc{flex:1;min-width:0;font-size:14.5px}
+.osub{font-size:12px;color:var(--muted);margin-top:2px}
+.octrl{display:flex;align-items:center;gap:8px}
+.octrl .mini{min-width:38px;min-height:38px;padding:0;font-size:16px;color:var(--text)}
+.qn{min-width:20px;text-align:center;font-size:15px}
+
+.totalrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin-top:8px}
+.totalrow span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.quick .btn{min-height:44px;padding:0 14px;font-size:14px}
+.vuelto{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;padding:10px 0}
+.vuelto.bad{color:var(--err)}
+.vuelto.good{color:var(--ok)}
+
+/* ---------- Denominaciones ---------- */
+.denrow{display:grid;grid-template-columns:72px 1fr 84px;gap:10px;align-items:center;padding:5px 0}
+.denlbl{font-size:14px;color:var(--text)}
+.deninp{min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);
+  color:var(--text);padding:0 14px;font-size:16px;width:100%;outline:none;text-align:right}
+.deninp:focus{border-color:var(--primary)}
+.densub{font-size:13.5px;color:var(--muted);text-align:right}
+
+/* ---------- Tabla IPV ---------- */
+.ipvtbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.ipvtbl th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  text-align:right;padding:6px 3px;font-weight:600;border-bottom:1px solid var(--line)}
+.ipvtbl th:first-child{text-align:left}
+.ipvtbl td{padding:5px 3px;text-align:right;border-bottom:1px solid rgba(128,128,128,.18)}
+.ipvtbl td:first-child{text-align:left;font-size:12.5px}
+.cellinp{width:100%;max-width:74px;min-height:38px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface2);color:var(--text);text-align:right;padding:0 8px;font-size:16px;outline:none}
+.cellinp.edited{border-color:var(--warn);color:var(--warn)}
+
+/* ---------- Stock ---------- */
+.prodhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.prodhead .pinfo{flex:1;min-width:0}
+.meta{font-size:11.5px;color:var(--muted)}
+.stockline{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;margin:2px 0 10px}
+.quickrow{display:flex;gap:8px;margin-bottom:8px}
+.quickrow .pill-input{flex:1;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;
+  padding:6px 6px 6px 12px;font-size:12.5px;background:var(--surface2)}
+.chip button{width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:var(--err);font-size:13px;cursor:pointer}
+
+/* ---------- Toast ---------- */
+#toastRoot{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 142px);z-index:300;
+  display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--primary);color:var(--onprimary);border-radius:18px;padding:12px 16px;
+  font-size:14px;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:fade .18s ease}
+.toast.err{background:var(--err);color:#2B2929}
+.toast.ok{background:var(--ok);color:#1a1a1a}
+
+/* ---------- Temas ---------- */
+.themegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.themeopt{display:flex;flex-direction:column;align-items:center;gap:8px;background:transparent;border:0;cursor:pointer;color:var(--text);font-size:12px}
+.swatch{width:52px;height:52px;border-radius:50%;border:2px solid var(--line)}
+.themeopt.sel .swatch{border-color:var(--text);box-shadow:0 0 0 3px var(--primary)}
+.empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+.diffpos{color:var(--ok)}.diffneg{color:var(--err)}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <svg class="deco" viewBox="0 0 380 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-20 62 Q 80 6 190 54 T 400 26" fill="none" stroke="var(--line)" stroke-width=".9"/>
+    <path d="M-20 76 Q 90 26 200 70 T 400 46" fill="none" stroke="var(--line)" stroke-width=".6"/>
+  </svg>
+  <div class="brand">Caja &amp; Stock</div>
+  <div class="sub">Cafetería · Mercado</div>
+  <button class="themebtn" id="btnTema" aria-label="Cambiar colores">◐</button>
+</header>
+
+<main id="main">
+  <!-- VENTAS -->
+  <section class="screen active" id="screen-ventas">
+    <div class="searchwrap">
+      <span class="ico" aria-hidden="true">⌕</span>
+      <input id="inpBuscar" class="pill-input" type="search" placeholder="Buscar producto" autocomplete="off" aria-label="Buscar producto">
+    </div>
+    <div class="cards2">
+      <div class="card"><div class="lbl">Vendido hoy</div><div class="big" id="vVendido">$0</div></div>
+      <div class="card"><div class="lbl">Pedidos hoy</div><div class="big" id="vPedidos">0</div></div>
+    </div>
+    <div class="grid2" id="vGrid"></div>
+    <div class="rowbtns">
+      <button class="btn ghost" id="btnEspera">En espera (0)</button>
+      <button class="btn ghost" id="btnVerTodos">Ver todos los pedidos</button>
+    </div>
+    <h3 class="sect">Últimas ventas</h3>
+    <div class="card" id="vUltimas"></div>
+  </section>
+
+  <!-- PEDIDOS -->
+  <section class="screen" id="screen-pedidos">
+    <div class="rowbtns" style="margin-top:6px">
+      <input type="date" id="inpDia" class="pill-input" style="flex:2" aria-label="Filtrar por día">
+      <button class="btn ghost" id="btnDiaTodos">Ver todos</button>
+    </div>
+    <div id="pLista"></div>
+    <div class="rowbtns"><button class="btn ghost" id="btnDiasAnt">Ver días anteriores</button></div>
+    <div class="rowbtns"><button class="btn danger" id="btnDeshacerTodas">Deshacer todas las ventas (0)</button></div>
+  </section>
+
+  <!-- IPV -->
+  <section class="screen" id="screen-ipv"><div id="ipvBody"></div></section>
+
+  <!-- DINERO -->
+  <section class="screen" id="screen-dinero"><div id="dineroBody"></div></section>
+
+  <!-- STOCK -->
+  <section class="screen" id="screen-stock">
+    <div class="rowbtns" style="margin-top:6px">
+      <button class="btn primary" id="btnNuevoProd">Nuevo producto</button>
+      <button class="btn danger" id="btnLimpiarStock">Limpiar todo el stock</button>
+    </div>
+    <div id="stockLista"></div>
+    <h3 class="sect">Bajas recientes</h3>
+    <div class="card" id="stockBajas"></div>
+  </section>
+
+  <!-- COMPRAS -->
+  <section class="screen" id="screen-compras">
+    <div class="card" style="margin-top:6px">
+      <div class="secline">Registrar compra</div>
+      <label class="lbl" for="cProd">Producto</label>
+      <select id="cProd" class="pill-input"></select>
+      <label class="lbl" for="cCant" id="cCantLbl">Cantidad</label>
+      <input id="cCant" class="pill-input" inputmode="decimal" type="text" placeholder="0">
+      <label class="lbl" for="cCosto">Costo total</label>
+      <input id="cCosto" class="pill-input" inputmode="decimal" type="text" placeholder="0">
+      <label class="lbl" for="cProv">Proveedor</label>
+      <input id="cProv" class="pill-input" type="text" placeholder="Proveedor">
+      <div class="rowbtns"><button class="btn primary wide" id="btnAddCompra">Añadir al stock</button></div>
+    </div>
+    <h3 class="sect">Historial de compras</h3>
+    <div class="card" id="comprasLista"></div>
+  </section>
+
+  <!-- ANULADOS -->
+  <section class="screen" id="screen-anulados">
+    <h3 class="sect" style="margin-top:10px">Ventas anuladas</h3>
+    <div class="card" id="anuladosLista"></div>
+  </section>
+</main>
+
+<button id="orderBar" aria-label="Abrir pedido"></button>
+
+<nav id="tabs" aria-label="Navegación principal">
+  <button data-tab="ventas" class="active">Ventas</button>
+  <button data-tab="pedidos">Pedidos</button>
+  <button data-tab="ipv">IPV</button>
+  <button data-tab="dinero">Dinero</button>
+  <button data-tab="stock">Stock</button>
+  <button data-tab="compras">Compras</button>
+  <button data-tab="anulados">Anulados</button>
+</nav>
+
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+/* ==================================================================
+   UTILIDADES
+   ================================================================== */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const LS = 'cajastock_v1';
+const DENS = [20000,10000,5000,2000,1000,500,200,100,50,20,10,5];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const round3 = n => Math.round((Number(n)||0) * 1000) / 1000;
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+function parseNum(v){
+  if(v===null||v===undefined) return NaN;
+  let s = String(v).trim().replace(/\s/g,'').replace(',','.');
+  if(s==='') return NaN;
+  const n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+function fmtMoney(n){
+  let v = Math.round((Number(n)||0) * 100) / 100;
+  const neg = v < 0; v = Math.abs(v);
+  let [i,d] = v.toFixed(2).split('.');
+  if(d === '00') d = '';
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (neg?'-':'') + '$' + i + (d ? '.'+d : '');
+}
+function fmtLb(n){
+  const v = round3(n);
+  let s = v.toFixed(3).replace(/0+$/,'').replace(/\.$/,'');
+  return s === '' || s === '-0' ? '0' : s;
+}
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS  = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function fechaLarga(ts){ const d=new Date(ts); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; }
+function fechaCorta(ts){ const d=new Date(ts); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+function hora(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function startOfToday(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function dayKey(ts){ const d=new Date(ts); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+function toast(msg, kind){
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' '+kind : '');
+  el.textContent = msg;
+  $('#toastRoot').appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(()=>el.remove(),320); }, 4200);
+}
+function confirmar(msg){ return window.confirm(msg); }
+
+/* ====================================
